@@ -4,269 +4,565 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Klimavergleich: Bochum vs Eberswalde</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --stone-900: #1c1917;
+    --stone-800: #292524;
+    --stone-600: #57534e;
+    --stone-400: #a8a29e;
+    --stone-300: #d6d3d1;
+    --stone-200: #e7e5e4;
+    --stone-100: #f5f5f4;
+    --white: #ffffff;
+    --orange: #c2410c;
+    --orange-light: rgba(194,65,12,0.12);
+    --blue: #2563eb;
+    --blue-light: rgba(37,99,235,0.12);
+    --cadet-500: #5b8a9a;
+    --positive: #3b82f6;
+    --negative: #f97316;
+  }
+
   body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: #0f1117;
-    color: #e0e0e0;
-    padding: 2rem;
+    font-family: 'Open Sans', system-ui, sans-serif;
+    background: var(--white);
+    color: var(--stone-600);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
-  h1 {
-    text-align: center;
-    font-size: 1.8rem;
-    margin-bottom: 0.3rem;
-    color: #fff;
-  }
-  .subtitle {
-    text-align: center;
-    font-size: 0.85rem;
-    color: #888;
-    margin-bottom: 2rem;
-  }
-  .charts-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    max-width: 900px;
+
+  .page {
+    max-width: 780px;
     margin: 0 auto;
+    padding: 4rem 1.5rem 3rem;
   }
-  .chart-card {
-    background: #1a1d27;
-    border-radius: 12px;
-    padding: 1.5rem;
-    border: 1px solid #2a2d3a;
+
+  /* Typography */
+  h1 {
+    font-family: 'Crimson Text', Georgia, serif;
+    font-weight: 600;
+    font-size: 2.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--stone-900);
+    text-align: center;
   }
-  .chart-card h2 {
-    font-size: 1rem;
-    margin-bottom: 1rem;
-    color: #ccc;
-    font-weight: 500;
+
+  .subtitle {
+    font-size: 0.8125rem;
+    color: var(--stone-400);
+    text-align: center;
+    margin-top: 0.75rem;
+    line-height: 1.5;
   }
-  .chart-container {
-    position: relative;
-    height: 320px;
-  }
-  .chart-container.tall {
-    height: 400px;
-  }
+
+  /* Legend */
   .legend-row {
     display: flex;
     justify-content: center;
     gap: 2rem;
-    margin-bottom: 1.5rem;
+    margin-top: 2.5rem;
   }
   .legend-item {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--stone-600);
   }
   .legend-dot {
-    width: 14px;
-    height: 14px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
+    flex-shrink: 0;
   }
-  .source {
-    text-align: center;
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-top: 2.5rem;
+    border-bottom: 1px solid var(--stone-200);
+  }
+  .tab-btn {
+    font-family: 'Open Sans', system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--stone-400);
+    background: none;
+    border: none;
+    padding: 0.625rem 1.5rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    letter-spacing: 0.03em;
+    transition: color 0.15s;
+  }
+  .tab-btn:hover {
+    color: var(--stone-900);
+  }
+  .tab-btn.active {
+    color: var(--stone-900);
+    border-bottom-color: var(--stone-900);
+  }
+
+  /* Tab content */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Charts */
+  .charts {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .chart-section {
+    padding: 2rem 0;
+    border-top: 1px solid var(--stone-200);
+  }
+  .chart-section:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+  .chart-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--cadet-500);
+    margin-bottom: 0.375rem;
+  }
+  .chart-title {
+    font-family: 'Crimson Text', Georgia, serif;
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: var(--stone-900);
+    letter-spacing: -0.01em;
+  }
+  .chart-container {
+    position: relative;
+    height: 280px;
+    margin-top: 1.25rem;
+  }
+  .chart-container.tall {
+    height: 340px;
+  }
+
+  /* Relative view annotation */
+  .rel-note {
     font-size: 0.75rem;
-    color: #555;
-    margin-top: 2rem;
-    max-width: 900px;
-    margin-left: auto;
-    margin-right: auto;
+    color: var(--stone-400);
+    margin-top: 0.375rem;
+  }
+  .rel-legend {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.5rem;
+    justify-content: center;
+  }
+  .rel-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--stone-600);
+  }
+  .rel-legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+  }
+
+  /* Source */
+  .source {
+    font-size: 0.6875rem;
+    color: var(--stone-300);
+    text-align: center;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--stone-100);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 2rem; }
+    .page { padding: 2.5rem 1rem 2rem; }
+    .legend-row { flex-direction: column; align-items: center; gap: 0.5rem; }
   }
 </style>
 </head>
 <body>
 
-<h1>Klimavergleich: Bochum vs Eberswalde</h1>
-<p class="subtitle">Monatliche Mittelwerte (Referenzperiode 1991&ndash;2020, DWD) &mdash; Eberswalde-Daten von der nahegelegenen Wetterstation Angerm&uuml;nde</p>
+<div class="page">
 
-<div class="legend-row">
-  <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div> Bochum (NRW, Westdeutschland)</div>
-  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div> Eberswalde (Brandenburg, Ostdeutschland)</div>
+  <h1>Klimavergleich</h1>
+  <p class="subtitle">Bochum &amp; Eberswalde &mdash; Monatliche Mittelwerte, Referenzperiode 1991&ndash;2020 (DWD)<br>Eberswalde-Daten von der nahegelegenen Wetterstation Angerm&uuml;nde</p>
+
+  <div class="legend-row" id="absoluteLegend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Bochum <span style="color:var(--stone-400)">&mdash; NRW</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div> Eberswalde <span style="color:var(--stone-400)">&mdash; Brandenburg</span></div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="absolute">Absolut</button>
+    <button class="tab-btn" data-tab="relative">Relativ zu Bochum</button>
+  </div>
+
+  <!-- ==================== ABSOLUTE TAB ==================== -->
+  <div class="tab-content active" id="tab-absolute">
+    <div class="charts">
+
+      <div class="chart-section">
+        <p class="chart-label">Temperatur</p>
+        <h2 class="chart-title">Tagesdurchschnitt</h2>
+        <div class="chart-container"><canvas id="absMean"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Temperatur</p>
+        <h2 class="chart-title">Tagesh&ouml;chstwerte</h2>
+        <div class="chart-container"><canvas id="absMax"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Temperatur</p>
+        <h2 class="chart-title">Tagestiefstwerte</h2>
+        <div class="chart-container"><canvas id="absMin"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Temperatur</p>
+        <h2 class="chart-title">Spannbreite nach Monat</h2>
+        <div class="chart-container tall"><canvas id="absRange"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Sonne</p>
+        <h2 class="chart-title">Monatliche Sonnenstunden</h2>
+        <div class="chart-container"><canvas id="absSun"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Niederschlag</p>
+        <h2 class="chart-title">Monatliche Niederschlagsmenge</h2>
+        <div class="chart-container"><canvas id="absRain"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Wind</p>
+        <h2 class="chart-title">Mittlere Windgeschwindigkeit</h2>
+        <div class="chart-container"><canvas id="absWind"></canvas></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== RELATIVE TAB ==================== -->
+  <div class="tab-content" id="tab-relative">
+
+    <div class="rel-legend">
+      <div class="rel-legend-item"><div class="rel-legend-swatch" style="background:var(--positive)"></div> Eberswalde h&ouml;her</div>
+      <div class="rel-legend-item"><div class="rel-legend-swatch" style="background:var(--negative)"></div> Bochum h&ouml;her</div>
+    </div>
+
+    <div class="charts">
+
+      <div class="chart-section">
+        <p class="chart-label">Temperatur</p>
+        <h2 class="chart-title">Durchschnittstemperatur</h2>
+        <p class="rel-note">Abweichung Eberswalde gegen&uuml;ber Bochum in &deg;C</p>
+        <div class="chart-container"><canvas id="relMean"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Temperatur</p>
+        <h2 class="chart-title">Tagesh&ouml;chstwerte</h2>
+        <p class="rel-note">Abweichung in &deg;C</p>
+        <div class="chart-container"><canvas id="relMax"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Temperatur</p>
+        <h2 class="chart-title">Tagestiefstwerte</h2>
+        <p class="rel-note">Abweichung in &deg;C</p>
+        <div class="chart-container"><canvas id="relMin"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Sonne</p>
+        <h2 class="chart-title">Sonnenstunden</h2>
+        <p class="rel-note">Abweichung in Stunden pro Monat</p>
+        <div class="chart-container"><canvas id="relSun"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Niederschlag</p>
+        <h2 class="chart-title">Niederschlagsmenge</h2>
+        <p class="rel-note">Abweichung in mm pro Monat</p>
+        <div class="chart-container"><canvas id="relRain"></canvas></div>
+      </div>
+
+      <div class="chart-section">
+        <p class="chart-label">Wind</p>
+        <h2 class="chart-title">Windgeschwindigkeit</h2>
+        <p class="rel-note">Abweichung in km/h</p>
+        <div class="chart-container"><canvas id="relWind"></canvas></div>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="source">
+    Datenquellen: Wikipedia / DWD &mdash; Klimadaten Bochum &amp; Angerm&uuml;nde (1991&ndash;2020); Windgeschwindigkeit: Open-Meteo Archiv (1991&ndash;2020 Mittelwerte).<br>Angerm&uuml;nde liegt ca. 30 km von Eberswalde entfernt in derselben brandenburgischen Klimazone.
+  </p>
+
 </div>
-
-<div class="charts-grid">
-
-  <div class="chart-card">
-    <h2>Mittlere Tagesdurchschnittstemperatur (&deg;C)</h2>
-    <div class="chart-container"><canvas id="chartMean"></canvas></div>
-  </div>
-
-  <div class="chart-card">
-    <h2>Monatliche Sonnenstunden</h2>
-    <div class="chart-container"><canvas id="chartSun"></canvas></div>
-  </div>
-
-  <div class="chart-card">
-    <h2>Mittlere Tagesh&ouml;chsttemperatur (&deg;C)</h2>
-    <div class="chart-container"><canvas id="chartMax"></canvas></div>
-  </div>
-
-  <div class="chart-card">
-    <h2>Mittlere Tagestiefsttemperatur (&deg;C)</h2>
-    <div class="chart-container"><canvas id="chartMin"></canvas></div>
-  </div>
-
-  <div class="chart-card">
-    <h2>Temperaturspanne nach Monat (Min&ndash;Max-Band mit Mittelwertlinie)</h2>
-    <div class="chart-container tall"><canvas id="chartRange"></canvas></div>
-  </div>
-
-</div>
-
-<p class="source">
-  Datenquellen: Wikipedia &mdash; Klimadaten Bochum (1991&ndash;2020, DWD) &amp; Klimadaten Angerm&uuml;nde (1991&ndash;2020, DWD). Angerm&uuml;nde liegt ca. 30 km von Eberswalde entfernt in derselben brandenburgischen Klimazone.
-</p>
 
 <script>
+// ── Data ──────────────────────────────────────────────────
 const months = ['Jan','Feb','M\u00e4r','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 
-// Bochum (Wikipedia, 1991-2020 Normalwerte)
 const bochum = {
   max:  [5.8, 5.7, 10.6, 15.1, 19.4, 21.7, 24.4, 23.7, 19.8, 14.6, 9.6, 6.4],
   mean: [3.3, 2.8, 6.5, 10.1, 14.0, 16.6, 18.9, 18.2, 14.5, 10.5, 6.8, 4.0],
   min:  [0.7, -0.2, 2.3, 4.7, 8.1, 11.1, 13.4, 12.8, 9.9, 6.7, 3.9, 1.5],
-  sun:  [52.8, 70.3, 125.6, 167.1, 183.6, 177.4, 202.3, 191.0, 144.1, 107.4, 59.1, 42.0]
+  sun:  [52.8, 70.3, 125.6, 167.1, 183.6, 177.4, 202.3, 191.0, 144.1, 107.4, 59.1, 42.0],
+  rain: [88, 84, 71, 43, 51, 77, 50, 88, 71, 63, 87, 93],
+  wind: [16.5, 15.6, 14.6, 12.5, 12.2, 11.8, 11.6, 11.4, 12.3, 14.4, 14.8, 16.2]
 };
 
-// Eberswalde / Angermünde (Wikipedia, 1991-2020 Normalwerte)
 const eberswalde = {
   max:  [2.8, 4.3, 8.3, 14.6, 19.1, 22.2, 24.5, 24.2, 19.4, 13.4, 7.1, 3.7],
   mean: [0.4, 1.3, 4.1, 9.1, 13.5, 16.8, 18.9, 18.5, 14.3, 9.3, 4.6, 1.6],
   min:  [-2.1, -1.7, 0.3, 3.7, 7.7, 11.3, 13.5, 13.2, 9.6, 5.6, 2.0, -0.7],
-  sun:  [50.7, 74.0, 130.2, 196.6, 233.6, 228.8, 237.1, 221.3, 165.1, 111.8, 49.6, 39.3]
+  sun:  [50.7, 74.0, 130.2, 196.6, 233.6, 228.8, 237.1, 221.3, 165.1, 111.8, 49.6, 39.3],
+  rain: [38.0, 28.9, 36.9, 27.2, 52.1, 54.2, 71.0, 57.8, 45.5, 38.0, 35.4, 37.1],
+  wind: [15.0, 14.6, 14.0, 12.5, 12.0, 11.9, 11.6, 11.2, 12.1, 13.2, 13.5, 14.7]
 };
 
-const ORANGE       = '#f97316';
-const ORANGE_LIGHT = 'rgba(249,115,22,0.15)';
-const BLUE         = '#3b82f6';
-const BLUE_LIGHT   = 'rgba(59,130,246,0.15)';
+// Compute relative (Eberswalde - Bochum)
+function diff(a, b) { return a.map((v, i) => +(v - b[i]).toFixed(1)); }
+const rel = {
+  mean: diff(eberswalde.mean, bochum.mean),
+  max:  diff(eberswalde.max,  bochum.max),
+  min:  diff(eberswalde.min,  bochum.min),
+  sun:  diff(eberswalde.sun,  bochum.sun),
+  rain: diff(eberswalde.rain, bochum.rain),
+  wind: diff(eberswalde.wind, bochum.wind)
+};
 
-const defaultOpts = (yLabel) => ({
-  responsive: true,
-  maintainAspectRatio: false,
-  interaction: { mode: 'index', intersect: false },
-  plugins: {
-    legend: { display: false },
-    tooltip: {
-      backgroundColor: '#1e2030',
-      titleColor: '#fff',
-      bodyColor: '#ccc',
-      borderColor: '#333',
-      borderWidth: 1,
-      padding: 10
-    }
-  },
-  scales: {
-    x: {
-      ticks: { color: '#888' },
-      grid: { color: 'rgba(255,255,255,0.05)' }
+// ── Chart defaults (light theme) ──────────────────────────
+const ORANGE = '#c2410c';
+const BLUE   = '#2563eb';
+const ORANGE_LIGHT = 'rgba(194,65,12,0.10)';
+const BLUE_LIGHT   = 'rgba(37,99,235,0.10)';
+const POSITIVE = '#3b82f6';
+const NEGATIVE = '#f97316';
+
+Chart.defaults.font.family = "'Open Sans', system-ui, sans-serif";
+Chart.defaults.font.size = 12;
+
+function baseOpts(yLabel) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#fff',
+        titleColor: '#1c1917',
+        bodyColor: '#57534e',
+        borderColor: '#e7e5e4',
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 4,
+        titleFont: { weight: '600' }
+      }
     },
-    y: {
-      title: { display: true, text: yLabel, color: '#888' },
-      ticks: { color: '#888' },
-      grid: { color: 'rgba(255,255,255,0.08)' }
+    scales: {
+      x: {
+        ticks: { color: '#a8a29e', font: { size: 11 } },
+        grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+        border: { display: false }
+      },
+      y: {
+        title: { display: true, text: yLabel, color: '#a8a29e', font: { size: 11 } },
+        ticks: { color: '#a8a29e', font: { size: 11 } },
+        grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+        border: { display: false }
+      }
     }
-  }
-});
+  };
+}
 
-function lineDataset(label, data, color) {
+function lineDs(label, data, color) {
   return {
     label, data,
     borderColor: color,
     backgroundColor: color,
-    borderWidth: 2.5,
-    pointRadius: 4,
-    pointHoverRadius: 6,
+    borderWidth: 2,
+    pointRadius: 3,
+    pointHoverRadius: 5,
     tension: 0.35
   };
 }
 
-// Mittlere Temperatur
-new Chart(document.getElementById('chartMean'), {
+function barDs(label, data, color) {
+  return {
+    label, data,
+    backgroundColor: color + 'b3',
+    borderColor: color,
+    borderWidth: 1,
+    borderRadius: 3
+  };
+}
+
+// ── Absolute charts ───────────────────────────────────────
+new Chart(document.getElementById('absMean'), {
+  type: 'line',
+  data: { labels: months, datasets: [lineDs('Bochum', bochum.mean, ORANGE), lineDs('Eberswalde', eberswalde.mean, BLUE)] },
+  options: baseOpts('\u00b0C')
+});
+
+new Chart(document.getElementById('absMax'), {
+  type: 'line',
+  data: { labels: months, datasets: [lineDs('Bochum', bochum.max, ORANGE), lineDs('Eberswalde', eberswalde.max, BLUE)] },
+  options: baseOpts('\u00b0C')
+});
+
+new Chart(document.getElementById('absMin'), {
+  type: 'line',
+  data: { labels: months, datasets: [lineDs('Bochum', bochum.min, ORANGE), lineDs('Eberswalde', eberswalde.min, BLUE)] },
+  options: baseOpts('\u00b0C')
+});
+
+new Chart(document.getElementById('absRange'), {
   type: 'line',
   data: {
     labels: months,
     datasets: [
-      lineDataset('Bochum', bochum.mean, ORANGE),
-      lineDataset('Eberswalde', eberswalde.mean, BLUE)
-    ]
-  },
-  options: defaultOpts('Temperatur (\u00b0C)')
-});
-
-// Sonnenstunden
-new Chart(document.getElementById('chartSun'), {
-  type: 'bar',
-  data: {
-    labels: months,
-    datasets: [
-      { label: 'Bochum', data: bochum.sun, backgroundColor: 'rgba(249,115,22,0.7)', borderColor: ORANGE, borderWidth: 1, borderRadius: 3 },
-      { label: 'Eberswalde', data: eberswalde.sun, backgroundColor: 'rgba(59,130,246,0.7)', borderColor: BLUE, borderWidth: 1, borderRadius: 3 }
-    ]
-  },
-  options: defaultOpts('Stunden')
-});
-
-// Höchsttemperatur
-new Chart(document.getElementById('chartMax'), {
-  type: 'line',
-  data: {
-    labels: months,
-    datasets: [
-      lineDataset('Bochum', bochum.max, ORANGE),
-      lineDataset('Eberswalde', eberswalde.max, BLUE)
-    ]
-  },
-  options: defaultOpts('Temperatur (\u00b0C)')
-});
-
-// Tiefsttemperatur
-new Chart(document.getElementById('chartMin'), {
-  type: 'line',
-  data: {
-    labels: months,
-    datasets: [
-      lineDataset('Bochum', bochum.min, ORANGE),
-      lineDataset('Eberswalde', eberswalde.min, BLUE)
-    ]
-  },
-  options: defaultOpts('Temperatur (\u00b0C)')
-});
-
-// Kombiniertes Temperaturbereich-Diagramm
-new Chart(document.getElementById('chartRange'), {
-  type: 'line',
-  data: {
-    labels: months,
-    datasets: [
-      { label: 'Bochum Max', data: bochum.max, borderColor: ORANGE, backgroundColor: ORANGE_LIGHT, fill: '+1', borderWidth: 1.5, pointRadius: 0, tension: 0.35 },
-      { label: 'Bochum Min', data: bochum.min, borderColor: ORANGE, backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4,3], pointRadius: 0, tension: 0.35 },
-      { label: 'Bochum Mittel', data: bochum.mean, borderColor: ORANGE, borderWidth: 2.5, pointRadius: 4, tension: 0.35 },
-      { label: 'Eberswalde Max', data: eberswalde.max, borderColor: BLUE, backgroundColor: BLUE_LIGHT, fill: '+1', borderWidth: 1.5, pointRadius: 0, tension: 0.35 },
-      { label: 'Eberswalde Min', data: eberswalde.min, borderColor: BLUE, backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4,3], pointRadius: 0, tension: 0.35 },
-      { label: 'Eberswalde Mittel', data: eberswalde.mean, borderColor: BLUE, borderWidth: 2.5, pointRadius: 4, tension: 0.35 },
+      { label: 'Bochum Max', data: bochum.max, borderColor: ORANGE, backgroundColor: ORANGE_LIGHT, fill: '+1', borderWidth: 1.2, pointRadius: 0, tension: 0.35 },
+      { label: 'Bochum Min', data: bochum.min, borderColor: ORANGE, backgroundColor: 'transparent', borderWidth: 1.2, borderDash: [4,3], pointRadius: 0, tension: 0.35 },
+      { label: 'Bochum Mittel', data: bochum.mean, borderColor: ORANGE, borderWidth: 2, pointRadius: 3, tension: 0.35 },
+      { label: 'Eberswalde Max', data: eberswalde.max, borderColor: BLUE, backgroundColor: BLUE_LIGHT, fill: '+1', borderWidth: 1.2, pointRadius: 0, tension: 0.35 },
+      { label: 'Eberswalde Min', data: eberswalde.min, borderColor: BLUE, backgroundColor: 'transparent', borderWidth: 1.2, borderDash: [4,3], pointRadius: 0, tension: 0.35 },
+      { label: 'Eberswalde Mittel', data: eberswalde.mean, borderColor: BLUE, borderWidth: 2, pointRadius: 3, tension: 0.35 },
     ]
   },
   options: {
-    ...defaultOpts('Temperatur (\u00b0C)'),
+    ...baseOpts('\u00b0C'),
     plugins: {
-      ...defaultOpts('Temperatur (\u00b0C)').plugins,
+      ...baseOpts('\u00b0C').plugins,
       legend: {
         display: true,
         labels: {
-          color: '#aaa',
+          color: '#a8a29e',
           usePointStyle: true,
           padding: 16,
+          font: { size: 11 },
           filter: (item) => item.text.includes('Mittel') || item.text.includes('Max') || item.text.includes('Min')
         }
       }
     }
   }
+});
+
+new Chart(document.getElementById('absSun'), {
+  type: 'bar',
+  data: { labels: months, datasets: [barDs('Bochum', bochum.sun, ORANGE), barDs('Eberswalde', eberswalde.sun, BLUE)] },
+  options: baseOpts('Stunden')
+});
+
+new Chart(document.getElementById('absRain'), {
+  type: 'bar',
+  data: { labels: months, datasets: [barDs('Bochum', bochum.rain, ORANGE), barDs('Eberswalde', eberswalde.rain, BLUE)] },
+  options: baseOpts('mm')
+});
+
+new Chart(document.getElementById('absWind'), {
+  type: 'line',
+  data: { labels: months, datasets: [lineDs('Bochum', bochum.wind, ORANGE), lineDs('Eberswalde', eberswalde.wind, BLUE)] },
+  options: baseOpts('km/h')
+});
+
+// ── Relative charts ───────────────────────────────────────
+function relBarColors(data) {
+  return data.map(v => v >= 0 ? POSITIVE + 'b3' : NEGATIVE + 'b3');
+}
+function relBorderColors(data) {
+  return data.map(v => v >= 0 ? POSITIVE : NEGATIVE);
+}
+
+function relChart(canvasId, data, yLabel) {
+  new Chart(document.getElementById(canvasId), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{
+        label: 'Abweichung',
+        data: data,
+        backgroundColor: relBarColors(data),
+        borderColor: relBorderColors(data),
+        borderWidth: 1,
+        borderRadius: 3
+      }]
+    },
+    options: {
+      ...baseOpts(yLabel),
+      scales: {
+        ...baseOpts(yLabel).scales,
+        y: {
+          ...baseOpts(yLabel).scales.y,
+          grid: {
+            color: (ctx) => ctx.tick.value === 0 ? '#d6d3d1' : 'rgba(0,0,0,0.05)',
+            lineWidth: (ctx) => ctx.tick.value === 0 ? 1.5 : 1,
+            drawBorder: false
+          }
+        }
+      },
+      plugins: {
+        ...baseOpts(yLabel).plugins,
+        tooltip: {
+          ...baseOpts(yLabel).plugins.tooltip,
+          callbacks: {
+            label: (ctx) => {
+              const v = ctx.parsed.y;
+              const sign = v >= 0 ? '+' : '';
+              return `Eberswalde: ${sign}${v} ${yLabel}`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+relChart('relMean', rel.mean, '\u00b0C');
+relChart('relMax',  rel.max,  '\u00b0C');
+relChart('relMin',  rel.min,  '\u00b0C');
+relChart('relSun',  rel.sun,  'Std.');
+relChart('relRain', rel.rain, 'mm');
+relChart('relWind', rel.wind, 'km/h');
+
+// ── Tab switching ─────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+
+    const legend = document.getElementById('absoluteLegend');
+    legend.style.display = btn.dataset.tab === 'absolute' ? 'flex' : 'none';
+  });
 });
 </script>
 </body>
